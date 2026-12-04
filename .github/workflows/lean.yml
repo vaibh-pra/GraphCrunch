@@ -1,0 +1,32 @@
+name: Lean proofs
+
+on:
+  push:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+  pull_request:
+    paths:
+      - 'lean/**'
+      - '.github/workflows/lean.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+      - name: Check that no proof uses sorry or extra axioms
+        working-directory: lean
+        run: |
+          lake env lean scripts/CheckAxioms.lean | tee axioms.txt
+          if grep -q sorryAx axioms.txt; then echo "sorry found"; exit 1; fi
+          if grep -v "\[propext, Classical.choice, Quot.sound\]" axioms.txt | grep -q "depends on axioms"; then
+            echo "unexpected axiom"; exit 1
+          fi

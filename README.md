@@ -171,6 +171,11 @@ three, so colouring by size alone would let nauty map one onto the other and the
 lift would be wrong. Colouring by size **and** internal adjacency type is what
 makes the lift exact.
 
+The mathematics is also machine-checked. Every lemma, theorem and corollary of the
+preprint is formalized in Lean 4 with Mathlib in [`lean/`](lean/), with no unproved
+steps. This verifies the theorem GraphCrunch relies on, not the C and Python code,
+which `make test` covers.
+
 ## Layout
 
 ```
@@ -182,7 +187,8 @@ GraphCrunch/
 │   └── orbits_serial.py         contraction, colouring, lifting, CLI
 ├── scripts/get_nauty.sh         fetches and builds nauty
 ├── examples/mygraph.txt
-└── tests/test_orbits.py         brute-force validation
+├── tests/test_orbits.py         brute-force validation
+└── lean/                        Lean 4 proofs of the preprint's results
 ```
 
 ## Citation
